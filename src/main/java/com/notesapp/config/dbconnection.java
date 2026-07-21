@@ -19,16 +19,26 @@ public class dbconnection {
             }
             props.load(input);
 
-            url = props.getProperty("db.url");
-            username = props.getProperty("db.username");
-            password = props.getProperty("db.password");
+            // Fetch from environment variables if present, fallback to properties file
+            url = getEnvOrDefault("DB_URL", props.getProperty("db.url"));
+            username = getEnvOrDefault("DB_USERNAME", props.getProperty("db.username"));
+            password = getEnvOrDefault("DB_PASSWORD", props.getProperty("db.password"));
 
-            if (url == null || username == null || password == null) {
-                throw new RuntimeException("Database configuration properties are missing in app.properties");
-            }
+            validateConfig();
 
         } catch (Exception e) {
             e.printStackTrace();
+        }
+    }
+
+    private static String getEnvOrDefault(String envKey, String defaultValue) {
+        String envValue = System.getenv(envKey);
+        return envValue != null ? envValue : defaultValue;
+    }
+
+    private static void validateConfig() {
+        if (url == null || username == null || password == null) {
+            throw new RuntimeException("Database configuration properties are missing in app.properties or environment variables");
         }
     }
 
